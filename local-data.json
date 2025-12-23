@@ -1,0 +1,26 @@
+{
+  "admins": [
+    {
+      "id": 1,
+      "email": "Yasoosalman3@gmail.com",
+      "passwordHash": "$2b$13$FSix/fZQXx0bbyI3PUR8m.aQZG6hubJhcoqPhXSxm2tIx93zsrARO",
+      "approved": 1
+    }
+  ],
+  "pendingAdmins": [],
+  "cakes": [
+    {
+      "id": 1,
+      "name": "ؤسشيش",
+      "price": 333,
+      "image": "/uploads/1766469843067-enhanced_a_is_here_6_1.png"
+    }
+  ],
+  "settings": {
+    "jwtSecret": "41c6a9e7c9b81c937039885b1ac32ec6b02968ee1bb8c77f60304f779992e935ece81509fdd3b07bdbb907c9db1bfa52",
+    "storeName": "JASMIN BLOOM",
+    "storeDesc": "Develolperments",
+    "heroImage": "/uploads/1766469887309-911.png",
+    "bgImage": "/uploads/1766469888489-enhanced_a_is_here_6_1.png"
+  }
+}

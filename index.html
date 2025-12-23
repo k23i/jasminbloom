@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقع الكيك الاحترافي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+:root{--bg:#020617;--primary:#22d3ee;--accent:#9333ea;--muted:#94a3b8}
+body{min-height:100vh;background:radial-gradient(circle at 20% 20%,#9333ea55,transparent 40%),radial-gradient(circle at 80% 0%,#22d3ee55,transparent 35%),var(--bg);color:#fff;display:flex;justify-content:center;align-items:center;transition:background 0.3s;padding:24px}
+.container{width:100%;max-width:900px;background:rgba(255,255,255,.06);backdrop-filter:blur(18px);border-radius:20px;box-shadow:0 35px 80px rgba(0,0,0,.65);padding:24px;transition:all 0.3s}
+h1{text-align:center;margin-bottom:6px}
+p{text-align:center;opacity:.75;margin-bottom:20px}
+.hero{width:100%;max-width:900px;height:220px;border-radius:16px;overflow:hidden;margin-bottom:16px;background:#0b1324;position:relative}
+.hero img{width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.05)}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,.7), rgba(2,6,23,.25))}
+.palette{display:flex;gap:8px;justify-content:center;margin:10px 0 18px}
+.swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.3);box-shadow:0 3px 10px rgba(0,0,0,.3);transition:transform .2s}
+.swatch:hover{transform:translateY(-2px)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.links a{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:14px;text-align:center;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--primary),#1e293b);font-weight:600;transition:all 0.25s}
+.links a .icon{font-size:18px;line-height:1}
+.links a:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(0,0,0,0.5)}
+.section-title{text-align:center;margin:26px 0 12px;font-weight:700}
+.cake{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);padding:12px 14px;border-radius:14px;margin-bottom:10px;transition:all 0.25s}
+.cake img{width:100px;height:100px;border-radius:12px;object-fit:cover}
+.cakes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cake-card{background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.35);transition:transform .25s}
+.cake-card:hover{transform:translateY(-2px)}
+.cake-card img{width:100%;height:160px;object-fit:cover}
+.cake-card .info{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.cake-card .name{font-weight:700}
+.cake-card .price{color:var(--primary);font-weight:800}
+.price{color:var(--primary);font-weight:700}
+.admin-btn{position:fixed;bottom:15px;left:15px;font-size:12px;color:var(--muted);text-decoration:none;cursor:pointer;z-index:1000}
+.admin-panel{display:none;margin-top:20px}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.admin-header h1{margin-bottom:0}
+.btn{padding:12px 14px;border:none;border-radius:12px;background:var(--primary);color:#020617;font-weight:700;cursor:pointer;transition:all 0.25s}
+.btn:hover{transform:translateY(-2px)}
+.btn-secondary{background:#334155;color:#fff}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{padding:10px 12px;border-radius:10px;background:#0b1324;color:#cbd5e1;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,#334155,#1e293b);color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+input,select{width:100%;padding:12px;border-radius:12px;border:none;margin-bottom:10px;background:rgba(255,255,255,0.1);color:#fff}
+label{display:block;margin:6px 0;font-weight:600}
+.cake-admin{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;margin-bottom:8px}
+.cake-admin .actions{margin-right:auto;display:flex;gap:8px}
+.cake-admin img{width:80px;height:80px;border-radius:10px;object-fit:cover}
+.color-picker{width:100%;height:40px;border:none;margin-bottom:12px}
+.preview{width:100%;max-width:180px;height:120px;border-radius:12px;background:#0b1324;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:10px}
+.preview img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;top:20px;right:20px;background:#111827;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(-10px);transition:all .25s;z-index:2000}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ضبط النص داخل بطاقات الكيك لمنع الخروج خارج الحدود */
+.cake-card .info .name{flex:1;margin-inline-end:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cake-card .info .price{flex:0 0 auto}
+
+/* استجابة الشاشات الصغيرة */
+@media (max-width: 768px){
+  body{padding:18px}
+  .container{padding:18px;border-radius:18px}
+  .hero{height:180px}
+  .links{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .cake-card img{height:150px}
+  .grid-2{grid-template-columns:1fr}
+  .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab{flex:0 0 auto}
+  .admin-btn{bottom:12px;left:12px}
+}
+
+@media (max-width: 480px){
+  body{padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  h1{font-size:22px}
+  p{font-size:14px}
+  .container{padding:14px}
+  .hero{height:160px}
+  .links{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .cake-card img{height:140px}
+  .btn{padding:12px 14px}
+  input,select{padding:12px}
+  .preview{height:100px}
+  .cake-admin img{width:64px;height:64px}
+}
+
+/* تحسين العرض على الشاشات الكبيرة */
+@media (min-width: 1200px){
+  .container{max-width:1100px}
+  .hero{height:300px}
+  .links{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .cake-card img{height:220px}
+}
+</style>
+</head>
+<body>
+<div id="gate" style="position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;z-index:3000;align-items:center;justify-content:center">
+  <div class="container" style="max-width:420px;text-align:center">
+    <h1 style="margin-bottom:8px">تسجيل الدخول</h1>
+    <p>سجّل دخولك بالبريد وكلمة مرور قوية</p>
+  </div>
+</div>
+<div class="container" id="site">
+  <div class="hero" id="hero" style="display:none"><img id="heroImg" alt="صورة المظهر"></div>
+  <h1 id="storeName">start your journey with K2 Developerment</h1>
+  <p id="storeDesc">روابطنا وأسعار الكيك</p>
+
+  <div class="links" id="links"></div>
+
+  <div class="section-title">🍰 قائمة الكيك</div>
+  <div id="cakes"></div>
+</div>
+
+<a href="#admin" id="adminOpen" class="admin-btn" role="button" aria-label="لوحة التحكم">لوحة التحكم</a>
+<div class="container admin-panel" id="admin">
+  <div class="admin-header">
+    <h1>لوحة التحكم</h1>
+    <button class="btn btn-secondary" onclick="closeAdmin()">عودة للموقع</button>
+  </div>
+  <div class="grid-2" id="loginBox">
+    <div>
+      <label>إيميل الأدمن</label>
+<input id="adminUser" placeholder="البريد الإلكتروني" />
+    </div>
+    <div>
+      <label>كلمة المرور</label>
+      <input id="adminPass" type="password" placeholder="Password" />
+    </div>
+  </div>
+  <button class="btn" onclick="login()">تسجيل الدخول</button>
+
+  <div id="panel" style="display:none">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('appearance')">🎨 المظهر</div>
+      <div class="tab" onclick="switchTab('texts')">📝 النصوص</div>
+      <div class="tab" onclick="switchTab('links')">🔗 الروابط</div>
+      <div class="tab" onclick="switchTab('cakes')">🍰 الكيك</div>
+      <div class="tab" onclick="switchTab('security')">🔒 الحماية</div>
+    </div>
+
+    <div class="tab-content active" id="tab-appearance">
+      <label>لون الخلفية</label>
+      <input type="color" id="bgColor" class="color-picker" onchange="changeBg()" />
+      <label style="margin-top:8px">لون الواجهة</label>
+      <input type="color" id="primaryColor" class="color-picker" onchange="changePrimary()" />
+      <label style="margin-top:8px">صورة المظهر</label>
+      <div class="preview" id="heroPreview">اختر صورة لعرض المعاينة</div>
+      <input type="file" id="heroImage" accept="image/*" />
+      <button class="btn" onclick="saveHeroImage()">حفظ صورة المظهر</button>
+
+      <label style="margin-top:8px">صورة الخلفية</label>
+      <div class="preview" id="bgPreview">اختر صورة لعرض المعاينة</div>
+      <input type="file" id="bgImage" accept="image/*" />
+      <button class="btn" onclick="saveBgImage()">حفظ صورة الخلفية</button>
+    </div>
+
+    <div class="tab-content" id="tab-texts">
+      <label>ابدأ رحلتك مع K2 Developerment</label>
+      <input id="storeNameInput" placeholder="اسم المتجر" oninput="changeName()" />
+      <label>وصف المتجر</label>
+      <input id="storeDescInput" placeholder="وصف المتجر" oninput="changeDesc()" />
+    </div>
+
+    <div class="tab-content" id="tab-links">
+      <div class="grid-2">
+        <div>
+          <label>المنصة</label>
+          <select id="linkPlatform" onchange="updateLinkPlaceholder()">
+            <option value="whatsapp">واتساب</option>
+            <option value="instagram">إنستغرام</option>
+            <option value="telegram">تيليجرام</option>
+            <option value="x">X (تويتر)</option>
+            <option value="facebook">فيسبوك</option>
+            <option value="tiktok">تيك توك</option>
+            <option value="youtube">يوتيوب</option>
+            <option value="snapchat">سناب شات</option>
+            <option value="pinterest">بينتريست</option>
+            <option value="linkedin">لينكدإن</option>
+            <option value="website">موقع</option>
+          </select>
+        </div>
+        <div>
+          <label id="linkHandleLabel">المعرّف/الحساب</label>
+          <input id="linkHandle" placeholder="@username أو رقم" />
+        </div>
+      </div>
+      <button class="btn" onclick="addLink()">حفظ/إضافة</button>
+      <div id="linksAdmin" style="margin-top:10px"></div>
+    </div>
+
+  <div class="tab-content" id="tab-cakes">
+      <div class="grid-2">
+        <div>
+          <label>اسم الكيك</label>
+          <input id="cakeName" placeholder="تشيز كيك" />
+        </div>
+        <div>
+          <label>السعر</label>
+          <input id="cakePrice" placeholder="مثال: 25 ريال" />
+        </div>
+      </div>
+      <label>صورة الكيك</label>
+      <div class="preview" id="imagePreview">اختر صورة لعرض المعاينة</div>
+      <input type="file" id="cakeImage" accept="image/*" />
+      <button class="btn" onclick="addCake()">إضافة كيك</button>
+      <div class="cake-list-admin" id="adminCakes" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-security">
+    <p>الحماية: تسجيل الدخول بالبريد وكلمة مرور قوية فقط.</p>
+    <ul style="text-align: start; margin:8px 0; opacity:.9">
+      <li>ألغينا تسجيل الدخول عبر دسكورد وقوقل بالكامل.</li>
+      <li>يلزم كلمة مرور بطول 16 محرف على الأقل وبحروف كبيرة/صغيرة/أرقام/رموز.</li>
+      <li>هناك قفل تلقائي لمدة 30 دقيقة بعد محاولات فاشلة متكررة.</li>
+    </ul>
+    <hr>
+    <p style="opacity:.85">تم تعطيل إمكانية تغيير كلمة المرور من لوحة التحكم لأسباب أمنية. إن احتجت تحديث الكلمة، استخدم القناة الإدارية الموثوقة خارج النظام.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let cakes = [];
+let links = [];
+let loggedIn = false;
+let token = '';
+let activeTab = 'appearance';
+let siteToken = localStorage.getItem('siteToken') || '';
+
+const SOCIALS = {
+  whatsapp: { label:'واتساب', icon:'🟢', placeholder:'اكتب الرقم بدون صفر: 5XXXXXXXX', buildUrl:(h)=> 'https://wa.me/'+ String(h).replace(/\D/g,'') },
+  instagram:{ label:'إنستغرام', icon:'📷', placeholder:'@username', buildUrl:(h)=> 'https://instagram.com/'+ String(h).replace(/^@/,'') },
+  telegram: { label:'تيليجرام', icon:'✈️', placeholder:'@username', buildUrl:(h)=> 'https://t.me/'+ String(h).replace(/^@/,'') },
+  x:        { label:'X (تويتر)', icon:'🐦', placeholder:'@username', buildUrl:(h)=> 'https://x.com/'+ String(h).replace(/^@/,'') },
+  facebook: { label:'فيسبوك', icon:'f', placeholder:'اسم المستخدم', buildUrl:(h)=> 'https://facebook.com/'+ String(h) },
+  tiktok:   { label:'تيك توك', icon:'🎵', placeholder:'@username', buildUrl:(h)=> 'https://www.tiktok.com/@'+ String(h).replace(/^@/,'') },
+  youtube:  { label:'يوتيوب', icon:'▶️', placeholder:'@channel', buildUrl:(h)=> 'https://www.youtube.com/@'+ String(h).replace(/^@/,'') },
+  snapchat: { label:'سناب شات', icon:'👻', placeholder:'اسم المستخدم', buildUrl:(h)=> 'https://snapchat.com/add/'+ String(h) },
+  pinterest:{ label:'بينتريست', icon:'📌', placeholder:'اسم المستخدم', buildUrl:(h)=> 'https://pinterest.com/'+ String(h) },
+  linkedin: { label:'لينكدإن', icon:'in', placeholder:'اسم المستخدم', buildUrl:(h)=> 'https://www.linkedin.com/in/'+ String(h) },
+  website:  { label:'موقع', icon:'🌐', placeholder:'https://example.com', buildUrl:(h)=> /^https?:\/\//.test(String(h)) ? String(h) : 'https://'+ String(h) }
+};
+
+async function loadCakes(){
+  try{
+    const res = await fetch('/api/cakes', { headers: siteToken ? { 'Authorization':'Bearer '+ siteToken } : {} });
+    const json = await res.json();
+    cakes = Array.isArray(json) ? json : [];
+  }catch(e){
+    console.error('loadCakes error', e);
+    cakes = [];
+  }
+  renderCakes();
+  renderAdminCakes();
+}
+
+async function loadLinks(){
+  let data = [];
+  try{
+    const res = await fetch('/api/settings', { headers: siteToken ? { 'Authorization':'Bearer '+ siteToken } : {} });
+    const json = await res.json();
+    data = Array.isArray(json) ? json : [];
+  }catch(e){
+    console.error('loadLinks error', e);
+    data = [];
+  }
+  links = data.filter(d=>d.key?.startsWith('link_')).map(d=>{
+    const platform = d.key.replace('link_','');
+    const meta = SOCIALS[platform] || {label:platform, icon:'🔗'};
+    return { platform, label: meta.label, icon: meta.icon, url: d.value };
+  });
+  const nameItem = data.find(d=>d.key==='storeName');
+  const descItem = data.find(d=>d.key==='storeDesc');
+  const bgItem = data.find(d=>d.key==='bgColor');
+  const primaryItem = data.find(d=>d.key==='primaryColor');
+  const bgImageItem = data.find(d=>d.key==='bgImage');
+  const heroItem = data.find(d=>d.key==='heroImage');
+  if(nameItem) {
+    document.getElementById('storeName').innerText = nameItem.value;
+    document.getElementById('storeNameInput').value = nameItem.value;
+  }
+  if(descItem) {
+    document.getElementById('storeDesc').innerText = descItem.value;
+    document.getElementById('storeDescInput').value = descItem.value;
+  }
+  if(bgItem) {
+    document.body.style.background = bgItem.value;
+    document.getElementById('bgColor').value = bgItem.value;
+  }
+  if(primaryItem){
+    document.documentElement.style.setProperty('--primary', primaryItem.value);
+    const pc=document.getElementById('primaryColor');
+    if(pc) pc.value = primaryItem.value;
+  }
+  if(bgImageItem && bgImageItem.value){
+    setBackgroundImage(bgImageItem.value);
+  }
+  if(heroItem && heroItem.value){
+    const hero=document.getElementById('hero');
+    const heroImg=document.getElementById('heroImg');
+    heroImg.src = heroItem.value;
+    hero.style.display='block';
+  }
+  // أُلغي دعم إعدادات قوقل/دسكورد بالكامل
+  renderLinks();
+  renderLinksAdmin();
+}
+
+function renderCakes(){
+  const c = document.getElementById('cakes');
+  c.innerHTML='';
+  c.className='cakes-grid';
+  cakes.forEach(cake=>{
+    const card=document.createElement('div');
+    card.className='cake-card';
+    const imgHtml = cake.image ? `<img src='${cake.image}' alt='${cake.name}'>` : '';
+    card.innerHTML = imgHtml + `<div class='info'><span class='name'>${cake.name}</span><span class='price'>${cake.price}</span></div>`;
+    c.appendChild(card);
+  });
+}
+
+function renderLinks(){
+  const l=document.getElementById('links');
+  l.innerHTML='';
+  links.forEach(link=>{
+    const a=document.createElement('a');
+    a.href=link.url;
+    a.target='_blank';
+    a.innerHTML = `<span class="icon">${link.icon || '🔗'}</span><span>${link.label || link.platform}</span>`;
+    l.appendChild(a);
+  });
+}
+
+function renderLinksAdmin(){
+  const la=document.getElementById('linksAdmin');
+  la.innerHTML='';
+  links.forEach(link=>{
+    const div=document.createElement('div');
+    div.className='cake-admin';
+    div.innerHTML = `<span class="icon">${link.icon || '🔗'}</span><strong>${link.label || link.platform}</strong><span style="opacity:.8">${link.url}</span>`;
+    const btn=document.createElement('button');
+    btn.className='btn btn-secondary';
+    btn.style.padding='8px 10px';
+    btn.innerText='حذف';
+    btn.onclick=()=>deleteLink(link.platform);
+    div.appendChild(btn);
+    la.appendChild(div);
+  });
+}
+
+async function openAdmin(){
+  document.getElementById('site').style.display='none';
+  document.getElementById('admin').style.display='block';
+  const lb = document.getElementById('loginBox');
+  const panel = document.getElementById('panel');
+  if (loggedIn) {
+    if (lb) lb.style.display='none';
+    if (panel) panel.style.display='block';
+  } else {
+    if (lb) lb.style.display='grid';
+    if (panel) panel.style.display='none';
+  }
+}
+function closeAdmin(){
+  document.getElementById('admin').style.display='none';
+  document.getElementById('site').style.display='block';
+}
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+function showToast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.innerText=msg;
+  el.style.background = type==='error' ? '#7f1d1d' : '#111827';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2000);
+}
+
+async function login(){
+  const email=document.getElementById('adminUser').value;
+  const pass=document.getElementById('adminPass').value;
+  try{
+    const res = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email, password: pass})});
+    if(res.ok){
+      const data = await res.json();
+      token = data.token;
+      try { localStorage.setItem('siteToken', token); } catch(e){}
+      siteToken = token;
+      loggedIn=true;
+      document.getElementById('panel').style.display='block';
+      document.getElementById('loginBox').style.display='none';
+      showToast('تم تسجيل الدخول');
+      loadCakes();
+      loadLinks();
+    }else {
+      let msg = 'بيانات خاطئة';
+      try {
+        const err = await res.json();
+        if (err && err.code) {
+          if (err.code === 'invalid_input') msg = 'يرجى إدخال البريد وكلمة المرور';
+          else if (err.code === 'email_not_found') msg = 'الإيميل غير موجود';
+          else if (err.code === 'bad_password') msg = 'كلمة المرور غير صحيحة';
+          else if (err.code === 'locked') msg = 'محاولات كثيرة. الحساب مقفل مؤقتاً.';
+          else if (err.code === 'not_approved') msg = 'حسابك قيد الموافقة من الإدارة';
+        } else if (res.status === 429) {
+          msg = 'محاولات كثيرة. الحساب مقفل مؤقتاً.';
+        } else if (err && err.error) {
+          msg = String(err.error);
+        }
+      } catch(e){}
+      showToast(msg,'error');
+    }
+  }catch(e){
+    console.error(e);
+    showToast('تعذّر الاتصال بالخادم','error');
+  }  
+}
+
+async function addCake(){
+  const name=document.getElementById('cakeName').value;
+  const price=document.getElementById('cakePrice').value;
+  const file=document.getElementById('cakeImage').files[0];
+  if(!name || !price){showToast('يرجى إدخال الاسم والسعر','error');return;}
+  const form = new FormData();
+  form.append('name',name);
+  form.append('price',price);
+  if(file) form.append('image',file);
+  await fetch('/api/cakes',{method:'POST',body:form,headers:{'Authorization':'Bearer '+ token}});
+  document.getElementById('cakeName').value='';
+  document.getElementById('cakePrice').value='';
+  await loadCakes();
+  showToast('تمت إضافة الكيك');
+}
+
+async function postSetting(key, value){
+  if(!loggedIn) return;
+  await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({key,value})});
+}
+
+function changeBg(){document.body.style.background=document.getElementById('bgColor').value}
+function changeName(){
+  const v=document.getElementById('storeNameInput').value;
+  document.getElementById('storeName').innerText=v;
+  postSetting('storeName', v);
+  showToast('تم حفظ اسم المتجر');
+}
+function changeDesc(){
+  const v=document.getElementById('storeDescInput').value;
+  document.getElementById('storeDesc').innerText=v;
+  postSetting('storeDesc', v);
+  showToast('تم حفظ وصف المتجر');
+}
+function changeBg(){
+  const v=document.getElementById('bgColor').value;
+  document.body.style.background=v;
+  postSetting('bgColor', v);
+  showToast('تم تغيير الخلفية');
+}
+function changePrimary(){
+  const v=document.getElementById('primaryColor').value;
+  document.documentElement.style.setProperty('--primary', v);
+  postSetting('primaryColor', v);
+  showToast('تم تغيير لون الواجهة');
+}
+async function saveHeroImage(){
+  if(!loggedIn){showToast('سجّل دخولك أولاً','error');return;}
+  const file=document.getElementById('heroImage').files[0];
+  if(!file){showToast('اختر صورة أولاً','error');return;}
+  const form = new FormData();
+  form.append('image', file);
+  form.append('key', 'heroImage');
+  const res = await fetch('/api/settings/image',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form});
+  if(res.ok){
+    const data = await res.json();
+    document.getElementById('heroImg').src = data.value;
+    document.getElementById('hero').style.display='block';
+    showToast('تم حفظ صورة المظهر');
+  } else {
+    showToast('فشل حفظ الصورة','error');
+  }
+}
+function setBackgroundImage(url){
+  try{
+    document.body.style.background = `linear-gradient(rgba(2,6,23,.55), rgba(2,6,23,.55)), url('${url}') center / cover no-repeat`;
+  }catch(e){console.error(e)}
+}
+async function saveBgImage(){
+  if(!loggedIn){showToast('سجّل دخولك أولاً','error');return;}
+  const file=document.getElementById('bgImage').files[0];
+  if(!file){showToast('اختر صورة أولاً','error');return;}
+  const form = new FormData();
+  form.append('image', file);
+  form.append('key', 'bgImage');
+  const res = await fetch('/api/settings/image',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form});
+  if(res.ok){
+    const data = await res.json();
+    setBackgroundImage(data.value);
+    showToast('تم حفظ صورة الخلفية');
+  } else {
+    showToast('فشل حفظ الخلفية','error');
+  }
+}
+function updateLinkPlaceholder(){
+  const platform = document.getElementById('linkPlatform').value;
+  const meta = SOCIALS[platform];
+  document.getElementById('linkHandle').placeholder = meta?.placeholder || '';
+  document.getElementById('linkHandleLabel').innerText = meta?.label ? `المعرّف (${meta.label})` : 'المعرّف/الحساب';
+}
+function addLink(){
+  const platform = document.getElementById('linkPlatform').value;
+  const handle = document.getElementById('linkHandle').value.trim();
+  const meta = SOCIALS[platform];
+  if(!platform || !meta){showToast('اختر المنصة','error');return;}
+  if(!handle){showToast('أدخل المعرّف/الحساب','error');return;}
+  const url = meta.buildUrl(handle);
+  // حدث أو أضف الرابط للمنصة المختارة
+  const idx = links.findIndex(l=>l.platform===platform);
+  const item = { platform, label: meta.label, icon: meta.icon, url };
+  if(idx>=0) links[idx]=item; else links.push(item);
+  renderLinks();
+  renderLinksAdmin();
+  document.getElementById('linkHandle').value='';
+  postSetting('link_'+platform, url);
+  showToast('تم حفظ الرابط');
+}
+
+async function deleteLink(name){
+  if(!loggedIn) return;
+  await fetch('/api/settings/'+'link_'+name,{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
+  await loadLinks();
+  showToast('تم حذف الرابط');
+}
+
+
+function renderAdminCakes(){
+  const ac=document.getElementById('adminCakes');
+  if(!ac) return;
+  ac.innerHTML='';
+  cakes.forEach(cake=>{
+    const row=document.createElement('div');
+    row.className='cake-admin';
+    row.innerHTML = `<span>${cake.name}</span><span class='price'>${cake.price}</span>`;
+    if(cake.image){const img=document.createElement('img');img.src=cake.image;row.appendChild(img)}
+    const del=document.createElement('button');
+    del.className='btn btn-secondary';
+    del.style.padding='8px 10px';
+    del.innerText='حذف';
+    del.onclick=()=>deleteCake(cake.id);
+    row.appendChild(del);
+    ac.appendChild(row);
+  });
+}
+
+async function deleteCake(id){
+  if(!loggedIn){showToast('سجّل دخولك أولاً','error');return;}
+  try{
+    const res = await fetch('/api/cakes/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+ token}});
+    if(res.ok){
+      await loadCakes();
+      showToast('تم حذف الكيك');
+    } else {
+      let msg='فشل حذف الكيك';
+      try{ const e=await res.json(); if(e && e.error) msg=String(e.error) }catch(e){}
+      showToast(msg,'error');
+    }
+  }catch(e){
+    showToast('تعذّر الاتصال بالخادم','error');
+  }
+}
+
+document.getElementById('cakeImage').addEventListener('change', (e)=>{
+  const file=e.target.files[0];
+  const prev=document.getElementById('imagePreview');
+  prev.innerHTML='';
+  if(file){
+    const img=document.createElement('img');
+    img.src=URL.createObjectURL(file);
+    prev.appendChild(img);
+  } else {
+    prev.textContent='اختر صورة لعرض المعاينة';
+  }
+});
+
+document.getElementById('heroImage').addEventListener('change', (e)=>{
+  const file=e.target.files[0];
+  const prev=document.getElementById('heroPreview');
+  prev.innerHTML='';
+  if(file){
+    const img=document.createElement('img');
+    img.src=URL.createObjectURL(file);
+    prev.appendChild(img);
+  } else {
+    prev.textContent='اختر صورة لعرض المعاينة';
+  }
+});
+
+document.getElementById('bgImage').addEventListener('change', (e)=>{
+  const file=e.target.files[0];
+  const prev=document.getElementById('bgPreview');
+  prev.innerHTML='';
+  if(file){
+    const img=document.createElement('img');
+    img.src=URL.createObjectURL(file);
+    prev.appendChild(img);
+  } else {
+    prev.textContent='اختر صورة لعرض المعاينة';
+  }
+});
+
+// لا توجد إعدادات حماية خارجية بعد الآن
+
+
+async function startApp(){
+  // الموقع متاح للعامة دون الحاجة لتسجيل الدخول
+  await loadCakes();
+  await loadLinks();
+}
+
+startApp();
+
+// ضبط مبدئي لمكان الإدخال حسب المنصة الافتراضية
+updateLinkPlaceholder();
+function initAdminGate(){
+  try{
+    const q = new URLSearchParams(location.search);
+    if (location.hash === '#admin' || q.get('admin') === '1') {
+      openAdmin();
+    }
+  }catch(e){}
+}
+async function tryAutoLogin(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const em = q.get('email');
+    const pw = q.get('password');
+    if (em && pw) {
+      const u = document.getElementById('adminUser');
+      const p = document.getElementById('adminPass');
+      if (u) u.value = em;
+      if (p) p.value = pw;
+      await login();
+    }
+  }catch(e){}
+}
+initAdminGate();
+tryAutoLogin();
+
+// تم تعطيل تغيير كلمة المرور من الواجهة
+
+document.getElementById('adminOpen')?.addEventListener('click', function(e){
+  e.preventDefault();
+  openAdmin();
+});
+window.addEventListener('hashchange', function(){
+  try {
+    if (location.hash === '#admin') openAdmin();
+  } catch(e) {}
+});
+</script>
+</body>
+</html>
